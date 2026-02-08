@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+model Region {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  countries Country[]
+  dishes    Dish[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Country {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  regionId  String   @db.ObjectId
+  region    Region   @relation(fields: [regionId], references: [id])
+  cuisines  Cuisine[]
+  dishes    Dish[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([regionId])
+}
+
+model Cuisine {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  countryId String   @db.ObjectId
+  country   Country  @relation(fields: [countryId], references: [id])
+  dishes    Dish[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([countryId])
+}
+
+model Dish {
+  id         String             @id @default(auto()) @map("_id") @db.ObjectId
+  regionId   String             @db.ObjectId
+  countryId  String             @db.ObjectId
+  cuisineId  String             @db.ObjectId
+  difficulty String
+  cookTime   Int
+  isPopular  Boolean            @default(false)
+  isVeg      Boolean            @default(false)
+  region     Region             @relation(fields: [regionId], references: [id])
+  country    Country            @relation(fields: [countryId], references: [id])
+  cuisine    Cuisine            @relation(fields: [cuisineId], references: [id])
+  translations DishTranslation[]
+  ingredients  DishIngredient[]
+  steps        Step[]
+  tips         Tip[]
+  media        Media[]
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@index([regionId, countryId, cuisineId])
+  @@index([difficulty])
+  @@index([cookTime])
+  @@index([isPopular])
+}
+
+model DishTranslation {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  dishId String @db.ObjectId
+  lang   String
+  name   String
+  summary String?
+  dish   Dish   @relation(fields: [dishId], references: [id])
+
+  @@unique([dishId, lang])
+  @@index([lang])
+}
+
+model DishIngredient {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  dishId String @db.ObjectId
+  order  Int
+  dish   Dish   @relation(fields: [dishId], references: [id])
+  translations DishIngredientTranslation[]
+
+  @@unique([dishId, order])
+}
+
+model DishIngredientTranslation {
+  id               String @id @default(auto()) @map("_id") @db.ObjectId
+  dishIngredientId String @db.ObjectId
+  lang             String
+  text             String
+  dishIngredient   DishIngredient @relation(fields: [dishIngredientId], references: [id])
+
+  @@unique([dishIngredientId, lang])
+  @@index([lang])
+}
+
+model Step {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  dishId String @db.ObjectId
+  order  Int
+  dish   Dish   @relation(fields: [dishId], references: [id])
+  translations StepTranslation[]
+
+  @@unique([dishId, order])
+}
+
+model StepTranslation {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  stepId String @db.ObjectId
+  lang   String
+  text   String
+  step   Step   @relation(fields: [stepId], references: [id])
+
+  @@unique([stepId, lang])
+  @@index([lang])
+}
+
+model Tip {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  dishId String @db.ObjectId
+  order  Int
+  dish   Dish   @relation(fields: [dishId], references: [id])
+  translations TipTranslation[]
+
+  @@unique([dishId, order])
+}
+
+model TipTranslation {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  tipId String @db.ObjectId
+  lang  String
+  text  String
+  tip   Tip    @relation(fields: [tipId], references: [id])
+
+  @@unique([tipId, lang])
+  @@index([lang])
+}
+
+model Media {
+  id     String    @id @default(auto()) @map("_id") @db.ObjectId
+  dishId String    @db.ObjectId
+  type   MediaType
+  url    String
+  order  Int?
+  dish   Dish      @relation(fields: [dishId], references: [id])
+
+  @@index([dishId])
+}
