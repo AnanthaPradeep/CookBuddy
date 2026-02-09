@@ -1,6 +1,7 @@
 import "package:cached_network_image/cached_network_image.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:go_router/go_router.dart";
 import "../../core/localization/app_localizations.dart";
 import "../../core/theme/app_theme.dart";
 import "../../data/models/dish.dart";
@@ -62,11 +63,23 @@ class HomeScreen extends ConsumerWidget {
                   if (!isPremium) const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      "See All",
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "See All",
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        TextButton(
+                          onPressed: () => context.push("/new-recipes"),
+                          child: Text(
+                            "See More",
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(color: scheme.primary),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -103,7 +116,27 @@ class HomeScreen extends ConsumerWidget {
                     languageCode: locale.languageCode,
                     onTap: onDishTap,
                   ),
-                  SectionHeader(title: t.get("popular")),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          t.get("popular"),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        TextButton(
+                          onPressed: () => context.push("/popular-dishes"),
+                          child: Text(
+                            "See More",
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(color: scheme.primary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   ...filteredItems.map(
                     (dish) => DishCard(
                       dish: dish,
